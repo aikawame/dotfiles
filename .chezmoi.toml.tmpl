@@ -1,0 +1,5 @@
+{{- $kind := promptChoiceOnce . "kind" "この端末の種別" (list "work" "personal") -}}
+sourceDir = {{ .chezmoi.workingTree | quote }}
+
+[data]
+kind = {{ $kind | quote }}

@@ -1,0 +1,36 @@
+[user]
+name = Masahiro Aikawa
+email = aikawame@wor.jp
+
+[init]
+defaultBranch = main
+
+[pull]
+rebase = merges
+
+[push]
+autoSetupRemote = true
+
+[fetch]
+prune = true
+
+[rebase]
+autoStash = true
+
+[merge]
+conflictStyle = zdiff3
+
+[diff]
+algorithm = histogram
+
+[rerere]
+enabled = true
+
+[commit]
+verbose = true
+
+[branch]
+sort = -committerdate
+
+[core]
+autocrlf = input

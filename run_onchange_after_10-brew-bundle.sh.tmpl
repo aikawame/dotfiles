@@ -1,0 +1,7 @@
+#!/bin/bash
+set -eu
+
+# {{ include "dot_Brewfile.tmpl" | sha256sum }}
+eval "$(/opt/homebrew/bin/brew shellenv)"
+export HOMEBREW_BUNDLE_NO_UPGRADE=1
+brew bundle --global

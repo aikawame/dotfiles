@@ -1,0 +1,45 @@
+tap 'nikitabobko/tap'
+
+brew 'act'
+brew 'atuin'
+brew 'gh'
+brew 'zoxide'
+brew 'zsh-autocomplete'
+brew 'zsh-autosuggestions'
+brew 'zsh-completions'
+brew 'zsh-syntax-highlighting'
+
+cask 'aerospace'
+cask 'alfred'
+cask 'alt-tab'
+cask 'atok'
+cask 'font-ricty-diminished'
+cask 'grandperspective'
+cask 'homebrew-app'
+cask 'jetbrains-toolbox'
+cask 'karabiner-elements'
+cask 'middleclick'
+cask 'monitorcontrol'
+cask 'rex-app'
+cask 'slack'
+
+{{ if eq .kind "work" }}
+
+brew 'awscli'
+cask 'claude'
+cask 'claude-code'
+brew 'mise'
+brew 'node'
+
+cask 'linear'
+cask 'mockoon'
+cask 'obsidian'
+cask 'postman'
+cask 'rancher'
+
+{{ else if eq .kind "personal" }}
+
+cask 'google-chrome'
+cask 'orbstack'
+
+{{ end -}}

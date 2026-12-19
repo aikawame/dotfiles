@@ -1,0 +1,75 @@
+# パスの重複を排除する
+typeset -U path fpath
+
+# 共通で使う関数を読み込む
+autoload -Uz add-zsh-hook
+
+# キーバインドをEmacs風にする
+bindkey -e
+
+# コマンド履歴を設定する
+HISTFILE="${XDG_STATE_HOME}/zsh/history"
+HISTSIZE=10000
+SAVEHIST=10000
+setopt extended_history
+setopt share_history
+setopt hist_ignore_all_dups
+setopt hist_ignore_space
+setopt hist_reduce_blanks
+
+# 補完の定義を追加する
+fpath=("${HOMEBREW_PREFIX}/share/zsh-completions" "${fpath[@]}")
+
+# 自動補完を設定する（compinitの呼び出しを全て削除する必要がある）
+source "${HOMEBREW_PREFIX}/share/zsh-autocomplete/zsh-autocomplete.plugin.zsh"
+zstyle -e ':autocomplete:*:*' list-lines 'reply=( $(( LINES / 3 )) )'
+_bind_emacs_history_keys() {
+  bindkey -M emacs '^P' up-line-or-history
+  bindkey -M emacs '^N' down-line-or-history
+  add-zsh-hook -d precmd _bind_emacs_history_keys
+}
+add-zsh-hook precmd _bind_emacs_history_keys
+
+# 履歴候補の自動表示とコマンド履歴検索を設定する
+source "${HOMEBREW_PREFIX}/share/zsh-autosuggestions/zsh-autosuggestions.zsh"
+eval "$(atuin init zsh --disable-up-arrow)"
+
+# プロンプトを設定する
+PROMPT='%F{yellow}%~%#%f '
+PROMPT2='%F{yellow}%_%#%f '
+autoload -Uz vcs_info
+zstyle ':vcs_info:*' enable git
+zstyle ':vcs_info:*' formats '[%b]'
+zstyle ':vcs_info:*' actionformats '[%b|%a]'
+_update_vcs_info() {
+  psvar=()
+  vcs_info
+  [[ -n "${vcs_info_msg_0_}" ]] && psvar[1]="${vcs_info_msg_0_}"
+}
+add-zsh-hook precmd _update_vcs_info
+RPROMPT='%1(v|%F{green}%1v%f|)'
+
+# シェルの動作を設定する
+setopt ignore_eof
+setopt interactive_comments
+
+# エイリアスを設定する
+alias ls='ls -aF'
+alias ll='ls -lh'
+alias dc='docker compose'
+alias mine='rubymine -e'
+de() {
+  docker compose exec "${1:?サービス名を指定してください}" bash
+}
+
+# 用途ごとの設定を読み込む（このリポジトリーでは管理しない）
+for file in "${ZDOTDIR}"/local/*.zsh(N); do
+  source "${file}"
+done
+unset file
+
+# cdをzoxideに変更する
+eval "$(zoxide init zsh --cmd cd)"
+
+# 構文ハイライトを設定する（末尾に置く必要がある）
+source "${HOMEBREW_PREFIX}/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh"

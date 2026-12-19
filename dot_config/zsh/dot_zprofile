@@ -1,0 +1,10 @@
+# パスの重複を排除する
+typeset -U path
+
+# 環境変数を設定する
+export LANG='ja_JP.UTF-8'
+export CLICOLOR=1
+export EDITOR='rubymine --wait'
+export VISUAL="${EDITOR}"
+eval "$(/opt/homebrew/bin/brew shellenv)"
+path=("${HOME}/.local/bin" "${path[@]}")

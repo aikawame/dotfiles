@@ -1,0 +1,215 @@
+karabiner_conditions:
+  not_excluded: &not_excluded
+    type: frontmost_application_unless
+    bundle_identifiers: ['^com\.jetbrains\.rubymine', '^com\.superlogical\.rex']
+  c_x_pressed: &c_x_pressed
+    type: variable_if
+    name: C-x
+    value: 1
+  japanese_input: &japanese_input
+    type: input_source_if
+    input_sources: [{language: '^ja$'}]
+  not_japanese_input: &not_japanese_input
+    type: input_source_unless
+    input_sources: [{language: '^ja$'}]
+  browser: &browser
+    type: frontmost_application_if
+    bundle_identifiers: ['^com\.google\.Chrome', '^com\.apple\.Safari$', '^org\.mozilla\.firefox']
+  slack: &slack
+    type: frontmost_application_if
+    bundle_identifiers: ['^com\.tinyspeck\.slackmacgap$']
+
+karabiner:
+  profiles:
+    - name: デフォルト
+      selected: true
+      virtual_hid_keyboard: {country_code: 0, keyboard_type_v2: ansi}
+      simple_modifications:
+        - {from: {key_code: caps_lock}, to: [{key_code: left_control}]}
+      devices:
+        - identifiers: {is_keyboard: true, product_id: 0, vendor_id: 0}
+          simple_modifications:
+            - {from: {key_code: left_command}, to: [{key_code: left_option}]}
+            - {from: {key_code: left_option}, to: [{key_code: left_command}]}
+            - {from: {key_code: right_command}, to: [{key_code: right_option}]}
+            - {from: {key_code: right_option}, to: [{key_code: right_command}]}
+      complex_modifications:
+        rules:
+          - description: C-x C-c → 終了
+            manipulators:
+              - type: basic
+                from: {key_code: c, modifiers: {mandatory: [left_control]}}
+                to: [{key_code: q, modifiers: [left_command]}]
+                conditions: [*c_x_pressed, *not_excluded]
+          - description: C-x C-f → 開く
+            manipulators:
+              - type: basic
+                from: {key_code: f, modifiers: {mandatory: [left_control]}}
+                to: [{key_code: o, modifiers: [left_command]}]
+                conditions: [*c_x_pressed, *not_excluded]
+          - description: C-x C-s → 保存
+            manipulators:
+              - type: basic
+                from: {key_code: s, modifiers: {mandatory: [left_control]}}
+                to: [{key_code: s, modifiers: [left_command]}]
+                conditions: [*c_x_pressed, *not_excluded]
+          - description: C-g → 中止
+            manipulators:
+              - type: basic
+                from: {key_code: g, modifiers: {mandatory: [left_control]}}
+                to: [{key_code: escape}]
+                conditions: [*not_excluded]
+          - description: C-/ → 取り消し
+            manipulators:
+              - type: basic
+                from: {key_code: slash, modifiers: {mandatory: [left_control]}}
+                to: [{key_code: z, modifiers: [left_command]}]
+                conditions: [*not_excluded]
+          - description: C-M-/ → やり直し
+            manipulators:
+              - type: basic
+                from: {key_code: slash, modifiers: {mandatory: [left_control, left_option]}}
+                to: [{key_code: z, modifiers: [left_shift, left_command]}]
+                conditions: [*not_excluded]
+          - description: C-s → 次を検索
+            manipulators:
+              - type: basic
+                from: {key_code: s, modifiers: {mandatory: [left_control]}}
+                to: [{key_code: g, modifiers: [left_command]}]
+                conditions: [*not_excluded]
+          - description: C-r → 前を検索
+            manipulators:
+              - type: basic
+                from: {key_code: r, modifiers: {mandatory: [left_control]}}
+                to: [{key_code: g, modifiers: [left_shift, left_command]}]
+                conditions: [*not_excluded]
+          - description: C-pnbf → 上下左右
+            manipulators:
+              - type: basic
+                from: {key_code: p, modifiers: {mandatory: [left_control]}}
+                to: [{key_code: up_arrow}]
+                conditions: [*not_excluded]
+              - type: basic
+                from: {key_code: n, modifiers: {mandatory: [left_control]}}
+                to: [{key_code: down_arrow}]
+                conditions: [*not_excluded]
+              - type: basic
+                from: {key_code: b, modifiers: {mandatory: [left_control]}}
+                to: [{key_code: left_arrow}]
+                conditions: [*not_excluded]
+              - type: basic
+                from: {key_code: f, modifiers: {mandatory: [left_control]}}
+                to: [{key_code: right_arrow}]
+                conditions: [*not_excluded]
+          - description: C-v → ページ下送り
+            manipulators:
+              - type: basic
+                from: {key_code: v, modifiers: {mandatory: [left_control]}}
+                to: [{key_code: page_down}]
+                conditions: [*not_excluded]
+          - description: M-v → ページ上送り
+            manipulators:
+              - type: basic
+                from: {key_code: v, modifiers: {mandatory: [left_option]}}
+                to: [{key_code: page_up}]
+                conditions: [*not_excluded]
+          - description: C-d → カーソル位置の1文字を削除
+            manipulators:
+              - type: basic
+                from: {key_code: d, modifiers: {mandatory: [left_control]}}
+                to: [{key_code: delete_forward}]
+                conditions: [*not_excluded]
+          - description: C-h → カーソル左側の1文字を削除
+            manipulators:
+              - type: basic
+                from: {key_code: h, modifiers: {mandatory: [left_control]}}
+                to: [{key_code: delete_or_backspace}]
+                conditions: [*not_excluded]
+          - description: C-k → カーソル位置から行末までを削除
+            manipulators:
+              - type: basic
+                from: {key_code: k, modifiers: {mandatory: [left_control]}}
+                to: [{key_code: right_arrow, modifiers: [left_shift, left_command]}, {key_code: x, modifiers: [left_command]}]
+                conditions: [*not_excluded]
+          - description: C-w → 切り取り
+            manipulators:
+              - type: basic
+                from: {key_code: w, modifiers: {mandatory: [left_control]}}
+                to: [{key_code: x, modifiers: [left_command]}]
+                conditions: [*not_excluded]
+          - description: M-w → コピー
+            manipulators:
+              - type: basic
+                from: {key_code: w, modifiers: {mandatory: [left_option]}}
+                to: [{key_code: c, modifiers: [left_command]}]
+                conditions: [*not_excluded]
+          - description: C-y → 貼り付け
+            manipulators:
+              - type: basic
+                from: {key_code: y, modifiers: {mandatory: [left_control]}}
+                to: [{key_code: v, modifiers: [left_command]}]
+                conditions: [*not_excluded]
+          - description: C-x h → すべてを選択
+            manipulators:
+              - type: basic
+                from: {key_code: h}
+                to: [{key_code: a, modifiers: [left_command]}]
+                conditions: [*c_x_pressed, *not_excluded]
+          - description: C-x b → 新しいタブ
+            manipulators:
+              - type: basic
+                from: {key_code: b}
+                to: [{key_code: t, modifiers: [left_command]}]
+                conditions: [*c_x_pressed, *not_excluded]
+          - description: C-x k → 閉じる
+            manipulators:
+              - type: basic
+                from: {key_code: k}
+                to: [{key_code: w, modifiers: [left_command]}]
+                conditions: [*c_x_pressed, *not_excluded]
+          - description: C-m → 改行
+            manipulators:
+              - type: basic
+                from: {key_code: m, modifiers: {mandatory: [left_control]}}
+                to: [{key_code: return_or_enter}]
+                conditions: [*not_excluded]
+          - description: C-x → プレフィックスキー
+            manipulators:
+              - type: basic
+                from: {any: key_code, modifiers: {optional: [any]}}
+                conditions: [*c_x_pressed]
+              - type: basic
+                from: {key_code: x, modifiers: {mandatory: [left_control]}}
+                to: [{set_variable: {name: C-x, value: 1}}]
+                to_delayed_action:
+                  to_if_canceled: [{set_variable: {name: C-x, value: 0}}]
+                  to_if_invoked: [{set_variable: {name: C-x, value: 0}}]
+                conditions: [*not_excluded]
+          - description: 右Alt → IMEを切替
+            manipulators:
+              - type: basic
+                from: {key_code: right_option, modifiers: {optional: [any]}}
+                to: [{key_code: japanese_eisuu}]
+                conditions: [*japanese_input]
+              - type: basic
+                from: {key_code: right_option, modifiers: {optional: [any]}}
+                to: [{key_code: japanese_kana}]
+                conditions: [*not_japanese_input]
+          - description: F5 → 更新（ブラウザー）
+            manipulators:
+              - type: basic
+                from: {key_code: f5, modifiers: {optional: [shift]}}
+                to: [{key_code: r, modifiers: [left_command]}]
+                conditions: [*browser]
+          - description: C-l → アドレスバーを選択（ブラウザー）
+            manipulators:
+              - type: basic
+                from: {key_code: l, modifiers: {mandatory: [left_control]}}
+                to: [{key_code: l, modifiers: [left_command]}]
+                conditions: [*browser]
+          - description: C-l → クイックスイッチャーを開く（Slack）
+            manipulators:
+              - type: basic
+                from: {key_code: l, modifiers: {mandatory: [left_control]}}
+                to: [{key_code: japanese_eisuu}, {key_code: k, modifiers: [left_command]}]
+                conditions: [*slack]

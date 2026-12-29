@@ -1,0 +1,236 @@
+#!/bin/bash
+set -eu
+
+# システム設定を終了する
+killall "System Settings" 2>/dev/null || true
+
+#######################################
+# 一般
+#######################################
+
+# ログイン項目と機能拡張 > ログイン時に開く：項目登録
+login_items=$(osascript -e 'tell application "System Events" to get the path of every login item' || true)
+login_apps=(
+{{- if eq .kind "work" }}
+  "/Applications/Claude.app"
+  "/Applications/Linear.app"
+  "/Applications/Obsidian.app"
+{{- else if eq .kind "personal" }}
+  "/Applications/OrbStack.app"
+{{- end }}
+  "/Applications/Alfred 6.app"
+  "/Applications/Google Chrome.app"
+  "/Applications/MiddleClick.app"
+  "/Applications/Rex.app"
+  "/Applications/RubyMine.app"
+  "/Applications/Slack.app"
+)
+for app in "${login_apps[@]}"; do
+  if [ -d "${app}" ] && ! grep -qF "${app}" <<<"${login_items}"; then
+    osascript -e "tell application \"System Events\" to make login item at end with properties {path:\"${app}\", hidden:false}" >/dev/null \
+      || echo "ログイン項目を登録できませんでした：${app}" >&2
+  fi
+done
+
+#######################################
+# デスクトップとDock
+#######################################
+
+# Dockを自動的に表示/非表示：有効
+defaults write com.apple.dock autohide -bool true
+
+# アプリの提案と最近使用したアプリをDockに表示：無効
+defaults write com.apple.dock show-recents -bool false
+
+# デフォルトのウェブブラウザー：Google Chrome
+if ! defaults read com.apple.LaunchServices/com.apple.launchservices.secure LSHandlers 2>/dev/null \
+  | grep -B1 'LSHandlerURLScheme = https;' | grep -q com.google.chrome; then
+  if pgrep -xq "Google Chrome"; then
+    echo "Google Chromeの起動中は変更できないため、デフォルトのウェブブラウザーを変更していません" >&2
+  elif [ -d "/Applications/Google Chrome.app" ]; then
+    open -a "Google Chrome" --args --make-default-browser \
+      || echo "デフォルトのウェブブラウザーを変更できませんでした" >&2
+  fi
+fi
+
+# タイル表示したウィンドウを隙間を入れて配置：無効
+defaults write com.apple.WindowManager EnableTiledWindowMargins -bool false
+
+# ホットコーナー > 左下のホットコーナー：ロック画面
+defaults write com.apple.dock wvous-bl-corner -int 13
+defaults write com.apple.dock wvous-bl-modifier -int 0
+
+#######################################
+# メニューバー
+#######################################
+
+# 再生中：表示しない
+defaults -currentHost write com.apple.controlcenter NowPlaying -int 8
+
+#######################################
+# 外観
+#######################################
+
+# Liquid Glassの色合い調整：最も濃い
+defaults write NSGlobalDomain NSGlassTintAmount -float 1
+
+# スクロールバーを表示：常に表示
+defaults write NSGlobalDomain AppleShowScrollBars -string 'Always'
+
+#######################################
+# サウンド
+#######################################
+
+# 通知音の音量：半分
+defaults write NSGlobalDomain com.apple.sound.beep.volume -float 0.6065307
+
+# ユーザーインターフェイスのサウンドエフェクトを再生：無効
+defaults write NSGlobalDomain com.apple.sound.uiaudio.enabled -int 0
+
+#######################################
+# プライバシーとセキュリティ
+#######################################
+
+# Appleの広告 > パーソナライズされた広告：無効
+defaults write com.apple.AdLib allowApplePersonalizedAdvertising -bool false
+
+#######################################
+# キーボード
+#######################################
+
+# キーのリピート速度：最速
+defaults write NSGlobalDomain KeyRepeat -int 2
+
+# リピート入力認識までの時間：最短
+defaults write NSGlobalDomain InitialKeyRepeat -int 15
+
+# 前の入力ソースを選択：無効
+defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 60 \
+  '<dict><key>enabled</key><false/><key>value</key><dict><key>parameters</key><array><integer>32</integer><integer>49</integer><integer>262144</integer></array><key>type</key><string>standard</string></dict></dict>'
+
+# 入力メニューの次のソースを選択：無効
+defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 61 \
+  '<dict><key>enabled</key><false/><key>value</key><dict><key>parameters</key><array><integer>32</integer><integer>49</integer><integer>786432</integer></array><key>type</key><string>standard</string></dict></dict>'
+
+# F1、F2などのキーを標準のファンクションキーとして使用：有効
+defaults write NSGlobalDomain com.apple.keyboard.fnState -bool true
+
+# 入力ソース：ATOK
+atok_app=$(find "/Library/Input Methods" -maxdepth 1 -name 'ATOK*.app' 2>/dev/null | sort -V | tail -n 1)
+if [ -n "${atok_app}" ]; then
+  atok_id=$(defaults read "${atok_app}/Contents/Info" CFBundleIdentifier)
+  if ! defaults read com.apple.inputsources AppleEnabledThirdPartyInputSources 2>/dev/null | grep -qF "${atok_id}"; then
+    defaults write com.apple.inputsources AppleEnabledThirdPartyInputSources -array-add \
+      "<dict><key>Bundle ID</key><string>${atok_id}</string><key>Input Mode</key><string>com.apple.inputmethod.Japanese</string><key>InputSourceKind</key><string>Input Mode</string></dict>" \
+      "<dict><key>Bundle ID</key><string>${atok_id}</string><key>InputSourceKind</key><string>Keyboard Input Method</string></dict>"
+  fi
+fi
+
+# 入力ソース > 英字入力中にスペルを自動変換：無効
+defaults write NSGlobalDomain NSAutomaticSpellingCorrectionEnabled -bool false
+
+# 入力ソース > 文頭を自動的に大文字にする：無効
+defaults write NSGlobalDomain NSAutomaticCapitalizationEnabled -bool false
+
+# 入力ソース > インライン予測テキストを表示：無効
+defaults write NSGlobalDomain NSAutomaticInlinePredictionEnabled -bool false
+
+# 入力ソース > スペースバーを2回押してピリオドを入力：無効
+defaults write NSGlobalDomain NSAutomaticPeriodSubstitutionEnabled -bool false
+
+# 入力ソース > スマート引用符とスマートダッシュを使用：無効
+defaults write NSGlobalDomain NSAutomaticQuoteSubstitutionEnabled -bool false
+defaults write NSGlobalDomain NSAutomaticDashSubstitutionEnabled -bool false
+
+#######################################
+# トラックパッド
+#######################################
+
+# 軌跡の速さ：1
+defaults write NSGlobalDomain com.apple.trackpad.scaling -float 1
+
+# 調べる＆データ検出：3本指でタップ
+defaults write com.apple.AppleMultitouchTrackpad TrackpadThreeFingerTapGesture -int 2
+defaults write com.apple.driver.AppleBluetoothMultitouch.trackpad TrackpadThreeFingerTapGesture -int 2
+
+# タップでクリック：有効
+defaults write com.apple.AppleMultitouchTrackpad Clicking -bool true
+defaults write com.apple.driver.AppleBluetoothMultitouch.trackpad Clicking -bool true
+defaults -currentHost write NSGlobalDomain com.apple.mouse.tapBehavior -int 1
+defaults write NSGlobalDomain com.apple.mouse.tapBehavior -int 1
+
+#######################################
+# Finder
+#######################################
+
+# 新規Finderウィンドウで次を表示：ホーム
+defaults write com.apple.finder NewWindowTarget -string 'PfHm'
+
+# すべてのファイル名拡張子を表示：有効
+defaults write NSGlobalDomain AppleShowAllExtensions -bool true
+
+# 拡張子を変更する前に警告を表示：無効
+defaults write com.apple.finder FXEnableExtensionChangeWarning -bool false
+
+# フォルダーを常に先頭に表示する場所：名前順で表示しているウィンドウ
+defaults write com.apple.finder _FXSortFoldersFirst -bool true
+
+# 表示形式：カラム
+defaults write com.apple.finder FXPreferredViewStyle -string 'clmv'
+
+# ライブラリフォルダーを表示：有効
+chflags nohidden "${HOME}/Library"
+
+#######################################
+# スクリーンショット
+#######################################
+
+# 保存先：ダウンロード
+defaults write com.apple.screencapture location -string "${HOME}/Downloads"
+
+#######################################
+# その他
+#######################################
+
+# 新規ウィンドウを開く時のアニメーション：無効
+defaults write NSGlobalDomain NSAutomaticWindowAnimationsEnabled -bool false
+
+# キー長押し保留：無効
+defaults write NSGlobalDomain ApplePressAndHoldEnabled -bool false
+
+# Finderの隠しファイルを表示：有効
+defaults write com.apple.finder AppleShowAllFiles -bool true
+
+# デスクトップのアイコンを表示：無効
+defaults write com.apple.finder CreateDesktop -bool false
+
+# Finderのアニメーション：無効
+defaults write com.apple.finder DisableAllAnimations -bool true
+
+# ネットワークボリュームに.DS_Storeを作成：無効
+defaults write com.apple.desktopservices DSDontWriteNetworkStores -bool true
+
+# USBメモリーや外部ストレージに.DS_Storeを作成：無効
+defaults write com.apple.desktopservices DSDontWriteUSBStores -bool true
+
+# スクリーンショットのウィンドウの影：無効
+defaults write com.apple.screencapture disable-shadow -bool true
+
+# スクリーンショットのファイル名：screenshot
+defaults write com.apple.screencapture name -string 'screenshot'
+
+# 保存ダイアログを詳細表示：有効
+defaults write NSGlobalDomain NSNavPanelExpandedStateForSaveMode2 -bool true
+
+# 印刷ダイアログを詳細表示：有効
+defaults write NSGlobalDomain PMPrintingExpandedStateForPrint2 -bool true
+
+# クラッシュレポートのダイアログ：非表示
+defaults write com.apple.CrashReporter DialogType -string 'none'
+
+#######################################
+# 設定の反映
+#######################################
+
+/System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u || true
+killall Finder Dock 2>/dev/null || true

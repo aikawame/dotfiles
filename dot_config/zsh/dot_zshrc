@@ -57,7 +57,6 @@ setopt interactive_comments
 alias ls='ls -aF'
 alias ll='ls -lh'
 alias dc='docker compose'
-alias mine='rubymine -e'
 de() {
   docker compose exec "${1:?サービス名を指定してください}" bash
 }

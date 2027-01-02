@@ -1,0 +1,6 @@
+# 端末ごとの設定と、Alfredが生成するデータは管理しない
+Alfred.alfredpreferences/preferences/local/
+Alfred.alfredpreferences/clipboard/
+Alfred.alfredpreferences/remote/
+Alfred.alfredpreferences/workflows/*
+!Alfred.alfredpreferences/workflows/user.workflow.8F6BA9FE-1E21-462E-B76E-239E11F49E8E/

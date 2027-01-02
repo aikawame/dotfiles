@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>application</key>
+	<integer>1</integer>
+	<key>custom</key>
+	<string>on alfred_script(q)
+	set c to quoted form of (q &amp; "; exec \"$SHELL\" -li")
+	do shell script "export PATH=/opt/homebrew/bin:/usr/local/bin:$PATH
+w=$(rex run --cwd ~/src --json -- \"$SHELL\" -lic " &amp; c &amp; " | sed -n 's/.*\"window_id\": \"\\(.*\\)\".*/\\1/p')
+s=$(rex window ls --json | sed -n 's/.*\"session_id\": \"\\(.*\\)\".*/\\1/p' | head -1)
+a=$(rex client ls | awk '/ app /{print $NF}')
+rex -C \"$a\" do session.select session_id=\"$s\" window_id=\"$w\" || true"
+	tell application "Rex" to activate
+end alfred_script
+</string>
+	<key>prefix</key>
+	<integer>5</integer>
+</dict>
+</plist>

@@ -9,3 +9,6 @@ defaults write com.superlogical.rex Workspace.darkThemeID -string merino-dark
 defaults write com.superlogical.rex Workspace.lightThemeID -string merino-light
 defaults write com.superlogical.rex Workspace.terminalFontName -string 'Ricty Diminished'
 defaults write com.superlogical.rex Workspace.terminalFontPointSize -float 15
+
+# 外部からの操作を許可する
+defaults write com.superlogical.rex rex.client.remoteControl -bool true
